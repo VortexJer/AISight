@@ -23,12 +23,12 @@
       116.0,
       134.5
     ],
-    "total_volume_mm3": 1254277.537
+    "total_volume_mm3": 1256507.674
   },
   "parts": {
     "block": {
-      "volume_mm3": 1254277.537,
-      "surface_area_mm2": 246452.499,
+      "volume_mm3": 1256507.674,
+      "surface_area_mm2": 245486.969,
       "bbox": {
         "min": [
           -110.0,
@@ -47,27 +47,27 @@
         ]
       },
       "center_of_mass": [
-        0.296,
-        2.718,
-        73.092
+        0.301,
+        2.716,
+        73.159
       ],
-      "triangles": 20792,
+      "triangles": 19466,
       "shells": 1,
       "watertight": true,
-      "genus": 40,
+      "genus": 35,
       "wall_thickness": {
-        "min_mm": 1.903,
+        "min_mm": 2.03,
         "at": [
-          -0.443,
-          -29.633,
-          123.201
+          -47.121,
+          29.719,
+          119.833
         ],
         "samples": 600,
         "method": "inward-normal-ray"
       },
       "overhangs": {
         "max_deg": 90.0,
-        "area_mm2": 16288.69,
+        "area_mm2": 16342.42,
         "worst_at": [
           -97.93,
           -18.071,
@@ -81,9 +81,9 @@
         "voids": []
       },
       "print_estimate": {
-        "material_g_pla": 1555.3,
-        "material_g_petg": 1592.9,
-        "rough_time_min": 2090,
+        "material_g_pla": 1558.1,
+        "material_g_petg": 1595.8,
+        "rough_time_min": 2094,
         "note": "solid part at 100% infill; time is +-50%, slicer-dependent"
       },
       "stability": {
