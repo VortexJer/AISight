@@ -53,6 +53,9 @@ solidsight version || pip install "git+https://github.com/VortexJer/SolidSight#s
 ```
 
 If the user gave you a checkout of the repo instead: `pip install ./tool`.
+The first run self-installs this skill into `~/.claude/skills/solidsight`
+and keeps it updated; `solidsight uninstall` removes the skill and the
+package together.
 
 ### Step 1 - Write the bill of parts BEFORE any geometry code
 
