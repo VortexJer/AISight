@@ -130,7 +130,11 @@ monospace;letter-spacing:.04em">WAITING FOR THE FIRST BUILD&hellip;</div>
 import * as THREE from './three.module.min.js';
 
 const stage = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// preserveDrawingBuffer keeps the last on-demand frame on screen if the
+// compositor has to repaint (tab re-shown, window uncovered) — without it a
+// render-on-demand canvas can flash blank between frames.
+const renderer = new THREE.WebGLRenderer({ antialias: true,
+                                           preserveDrawingBuffer: true });
 renderer.localClippingEnabled = true;
 stage.appendChild(renderer.domElement);
 
@@ -160,6 +164,22 @@ let isolated = null;             // part name or null
 const ghosted = new Set();       // parts the human x-rayed by hand
 let version = '';
 
+// ---- render on demand ------------------------------------------------------
+// An idle viewer must not pin a CPU core spinning an unchanged frame at 60fps.
+// Nothing here animates on its own, so every visual change routes through
+// invalidate(); the loop then draws exactly ONE frame and sleeps until the
+// next change. Idle cost drops to ~0 — which matters most while the agent is
+// busy building and the window is just sitting open in the background.
+let _frameQueued = false;
+function invalidate() {
+  if (_frameQueued) return;
+  _frameQueued = true;
+  requestAnimationFrame(() => {
+    _frameQueued = false;
+    renderer.render(sceneGL, camera);
+  });
+}
+
 // ---- orbit controls (own implementation, ~60 lines) ------------------------
 const target = new THREE.Vector3();
 let sph = { r: 100, theta: Math.PI / 4, phi: 1.1 };
@@ -177,6 +197,7 @@ function applyCamera() {
   camera.near = Math.max(sph.r * 0.02, sceneSpan * 1e-5, 1e-4);
   camera.far = sph.r + sceneSpan * 4 + 1;
   camera.updateProjectionMatrix();
+  invalidate();
 }
 let drag = null;
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
@@ -456,6 +477,7 @@ function applyOptions() {
   helpers.com.forEach(h => h.visible = opts.com);
   helpers.find.forEach(h => h.visible = opts.find);
   if (helpers.grid) helpers.grid.visible = opts.grid;
+  invalidate();
 }
 
 for (const key of ['wire', 'xray', 'norm', 'bbox', 'com', 'find', 'grid']) {
@@ -501,6 +523,7 @@ document.getElementById('b-measure').onclick = function () {
 document.getElementById('b-clearm').onclick = () => {
   mObjs.forEach(o => sceneGL.remove(o)); mObjs = []; mPts = [];
   document.getElementById('measure-out').textContent = '';
+  invalidate();
 };
 renderer.domElement.addEventListener('click', e => {
   if (!measuring || !data) return;
@@ -531,6 +554,7 @@ renderer.domElement.addEventListener('click', e => {
     measuring = false;
     document.getElementById('b-measure').classList.remove('on');
   }
+  invalidate();
 });
 
 // ---- hover HUD ---------------------------------------------------------------
@@ -555,6 +579,7 @@ function resize() {
   renderer.setPixelRatio(window.devicePixelRatio);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  invalidate();
 }
 window.addEventListener('resize', resize);
 
@@ -593,13 +618,12 @@ setInterval(pollVersion, 1000);
 addEventListener('pagehide', () => {
   try { navigator.sendBeacon('/bye', ''); } catch (e) { /* closing */ }
 });
+// coming back to the tab: repaint once in case the buffer was dropped
+addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
 
 resize();
 pollVersion();
-(function animate() {
-  requestAnimationFrame(animate);
-  renderer.render(sceneGL, camera);
-})();
+invalidate();   // first paint; every change after this re-arms one frame
 </script>
 </body>
 </html>
