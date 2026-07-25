@@ -12,13 +12,12 @@ feature list, DO NOT fill the gap with guesses — research the object first
 with your web tools (WebSearch / WebFetch), then write the spec from what
 you found:
 
-0. **Commit to ONE exact variant before searching — always, even with no
-   human to ask.** "A B58" is not researchable; "the B58B30M0 block, G20
-   M340i / A90 Supra, closed-deck aluminium" is. If nobody is in the loop
-   to choose, pick the most representative production variant yourself,
-   say which one, and research that. Averaging the family is what makes a
-   part come out as a vague box — the whole accuracy comes from studying
-   ONE real thing.
+0. **Pin down what you are building — but scale the effort to the request.**
+   If the user named something specific (a "B58"), commit to one real
+   variant ("B58B30M0, closed-deck") so research has a target — averaging
+   the family is what yields a vague box. If they asked for a generic object
+   ("an engine block"), pick one sensible representative, say so in a line,
+   and do NOT sink searches into pinning a variant nobody asked for.
 1. Search for the object's anatomy, not just pictures:
    `"<object> cross section"`, `"<object> engineering drawing"`,
    `"<object> dimensions site:manufacturer"`, `"<object> teardown"`,
@@ -53,33 +52,16 @@ you found:
 6. No web access available? Proceed from domain knowledge, mark everything
    `[assumed]`, and say so explicitly.
 
-## First: what does this part HOUSE, MATE, and RESIST?
+## Let function drive form (keep it to a few lines)
 
-A part's outer form is not free — it is derived from its job. A part
-modelled in isolation, with no thought to what it works with, comes out as
-an abstract prism with holes. The SAME part imagined in its assembly comes
-out as a real casting — because every feature exists to serve a neighbour
-or a load. So before listing features, write the functional context as
-comments, even when you are only building this one part. You do NOT model
-the neighbours — you reason about them:
-
-- **HOUSES** — what moves or sits inside, and the space it demands. A
-  crankcase houses a crank of stroke S, so its skirt must clear the swing
-  radius (S/2 + rod big-end) and drop BELOW the crank axis — that clearance
-  is *why* the deep skirt exists. Bearings, gears, pistons all carve out the
-  interior form.
-- **MATES** — what bolts or seals to each face, and the pattern that
-  implies. The deck mates a head → head-bolt matrix + coolant transfer
-  holes; the rail mates a pan → bolt ring + gasket land; the ends mate
-  timing cover / bell-housing → their flanges and dowels.
-- **RESISTS** — the loads it carries, and the ribs/bosses/webs that answer
-  them. Combustion + main-bearing loads → bulkheads, side-rib lattice,
-  reinforcement frames, mount bosses. On many real castings this webbing is
-  the single most recognizable feature; skip it and the part reads as a box.
-
-Then let the geometry FOLLOW: every feature you add should trace back to a
-line above. This one reframing — "the crankcase that holds THIS engine",
-not "a block" — is the difference between a prism with holes and a casting.
+A part's outer shape follows its job, so a part modelled in isolation comes
+out as a prism with holes. Before listing features, jot ONE line each on what
+it **HOUSES** (what sits or moves inside → interior clearances), **MATES**
+(what bolts or seals to each face → bolt patterns, gasket lands, flanges) and
+**RESISTS** (the loads → ribs, bulkheads, bosses). You do not model the
+neighbours; you reason about them. Then make every feature you add trace back
+to one of those lines. This is a quick reframing to avoid the box — "the
+crankcase that holds THIS engine", not "a block" — NOT a research project.
 
 ## The method: Feature Specification before code
 

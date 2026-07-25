@@ -69,6 +69,14 @@ of the commission —
 solidsight view model.py &        # opens their browser immediately
 ```
 
+**Launch it DETACHED so it never blocks your own session.** `view` is a
+server that does not return until the window closes (see below); if you run
+it in the foreground you will sit there waiting forever — that is the "it
+got stuck" symptom. `&` backgrounds it in bash; in PowerShell/other shells
+use that shell's background mechanism (a job, or your harness's background
+option), NOT `&` — in PowerShell `&` is the call operator and will run it
+foreground. Never wait on `view`; iterate with `solidsight build`.
+
 The page shows a loading spinner until the first successful build,
 then hot-switches to the model and updates on every save. An edit
 commission shows the existing model from second one. Not optional;
@@ -187,7 +195,9 @@ renders and report.json — the viewer is theirs.
 
 **`view` never returns — that is not a crash.** It holds the terminal
 until ctrl-c by design: do NOT restart it because "it hung", and do NOT
-kill it to "check" — that steals the human's window. Read
+kill it to "check" — that steals the human's window. If launching it left
+YOUR session blocked, you ran it in the foreground — relaunch it detached
+(background job) and keep iterating with `solidsight build`, which returns. Read
 `out/viewer/status.json` instead (`state`, `builds`, `last_error`).
 `state: build-failed` means the server is fine and your code isn't; fix
 the model and the page reloads itself. Closing the window stops the
