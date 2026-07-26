@@ -78,6 +78,15 @@ def render_board(board: Board, path: Path, marks: list[dict] | None = None,
         d.line([(min(a[0], b[0]), y), (max(a[0], b[0]), y)], fill=grid_c)
         gy += 10
 
+    # --- copper pours (under the traces, back layers dimmer) -------------
+    ZONE_F = (150, 120, 78)      # front pour: muted gold
+    ZONE_B = (96, 84, 70)        # back pour: dimmer
+    for layer, zc in (("B.Cu", ZONE_B), ("F.Cu", ZONE_F)):
+        for z in board.zones:
+            if z.layer != layer or len(z.polygon) < 3:
+                continue
+            d.polygon([px(q) for q in z.polygon], fill=zc)
+
     # --- copper (back first, front on top) -------------------------------
     for layer, col in (("B.Cu", B_CU), ("F.Cu", F_CU)):
         for t in board.tracks:
@@ -134,8 +143,9 @@ def render_board(board: Board, path: Path, marks: list[dict] | None = None,
                     f"{len(board.footprints)} components, "
                     f"{len([n for n in board.nets if n])} nets",
            fill=INK, font=_font(14))
+    pour = "  -  filled areas = copper pours" if board.zones else ""
     d.text((12, 27), "soldermask green substrate  -  gold = F.Cu, "
                      "dim = B.Cu  -  white silk = component outlines + "
-                     "refs  -  red = finding",
+                     "refs  -  red = finding" + pour,
            fill=(110, 114, 112), font=_font(11))
     img.save(path)
