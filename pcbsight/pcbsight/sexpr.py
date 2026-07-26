@@ -55,7 +55,7 @@ def _tokenize(text: str) -> list[str]:
     i, n = 0, len(text)
     while i < n:
         c = text[i]
-        if c in " \t\r\n":
+        if c in " \t\r\n" or c == "﻿":     # tolerate a UTF-8 BOM
             i += 1
         elif c in "()":
             out.append(c)

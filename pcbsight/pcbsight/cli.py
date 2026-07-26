@@ -133,9 +133,12 @@ def _inspect(args) -> int:
 
     b = rep["board"]
     _say(f"pcbsight inspect: {rep['status'].upper()}")
+    arcp = f", {b['arcs']} arc(s)" if b.get("arcs") else ""
+    zonep = f", {b['zones']} pour(s)" if b.get("zones") else ""
     _say(f"  board: {b['source']} - {b['nets']} net(s), {b['tracks']} "
-         f"track(s), {b['vias']} via(s), {b['pads']} pad(s), copper "
-         f"{b['copper_um']} um")
+         f"track(s){arcp}, {b['vias']} via(s), {b['pads']} pad(s){zonep}, "
+         f"copper {b['copper_um']} um ({b.get('copper_source', '?')}), "
+         f"{b.get('board_mm', '?')} mm FR4")
     _say(f"  rules: clearance >= {rep['rules']['min_clearance_mm']} mm, "
          f"dT {rep['rules']['delta_t_c']} C")
 

@@ -1,6 +1,6 @@
 ---
 name: pcbsight
-description: "Use whenever the user asks to review, check, validate — or EDIT/fix — a PCB layout (.kicad_pcb): unrouted nets, clearance violations, trace current capacity, differential pair symmetry, impedance estimates. You cannot eyeball copper; this tool turns the board into exact findings with coordinates, and can load, modify and re-write the board tree (load_sexpr -> save_sexpr)."
+description: "Use whenever the user asks to review, check, validate — or EDIT/fix — a PCB layout (.kicad_pcb): unrouted nets, clearance violations, trace current capacity, differential pair symmetry, impedance estimates. Reads REAL boards — copper pours/zones, arc routing, the stackup — not just tidy straight-segment ones, and scales to thousands of segments. You cannot eyeball copper; this tool turns the board into exact findings with coordinates, and can load, modify and re-write the board tree (load_sexpr -> save_sexpr)."
 ---
 
 # /pcbsight
@@ -77,10 +77,19 @@ is a claim; with one it is a fact.
 - **The impedance command is an IPC-2141 estimate** (~10 %): fine for
   "is this trace roughly 50 ohm", not for controlled-impedance signoff
   — that needs the fab's field-solved stackup.
-- **What is NOT checked, say so**: zones/pours (a net routed only
-  through a pour will read as open — check the board in KiCad if pours
-  carry nets), thermal relief, creepage for mains voltages, EMI. This
-  tool complements the EDA package's own DRC; it does not replace it.
+- **Zones/pours ARE read now**: a pad or track sitting on its net's
+  copper pour counts as connected, so a ground net that closes through
+  the plane no longer reads as a false open. Pour clearance is measured
+  to the fill BOUNDARY (a DRC-clean fill sits back from foreign copper
+  by the gap, so a clean board is quiet); thermal-relief spokes and
+  cut-outs inside the fill are not modelled, so trust the connectivity
+  result over a guess about a pad deep inside a plane.
+- **Arcs ARE read**: arc routing is tessellated, so its length (and a
+  diff pair's skew) is the arc, not the chord.
+- **What is still NOT checked, say so**: thermal relief spokes,
+  net-class-specific clearance rules, creepage for mains voltages, EMI,
+  keepouts, solder mask/paste. This tool complements the EDA package's
+  own DRC; it does not replace it.
 
 ### Editing an existing board
 
@@ -122,11 +131,16 @@ yourself.
 
 ## Scope
 
-Reads: .kicad_pcb (KiCad 6/7/8) - nets, segments, vias, footprint pads
-(with placement composed through footprint rotation).
-Does NOT read: zones/pours, arcs, curved traces, keepouts, mask/paste.
+Reads: .kicad_pcb (KiCad 6/7/8) - nets, segments, ARC tracks, vias,
+footprint pads (placement composed through footprint rotation), copper
+ZONES/pours, the board outline (lines + arcs), and the STACKUP (real
+copper weight and dielectric when the file carries them).
+Does NOT read: keepouts, solder mask/paste, thermal-relief spokes,
+net-class rules.
 Does NOT do: autorouting, schematic review, EMI simulation, thermal
 simulation.
+Scales: connectivity and clearance are spatially indexed, so a board
+with thousands of segments is inspected in a fraction of a second.
 
 Siblings, same philosophy: `solidsight` (geometry - including the
 board's enclosure: export the outline and check the fit there),
