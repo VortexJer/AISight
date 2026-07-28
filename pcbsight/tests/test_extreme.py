@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from pcbsight import analyze, parse_board
-from pcbsight.board import Board, pad_on_layer
+from pcbsight.board import Board
 from pcbsight.checks import _seg_seg_dist, clearance, connectivity
 from pcbsight.errors import BadBoardError
 

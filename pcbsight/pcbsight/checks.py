@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from .board import Board, Pad, Track, Zone, pad_on_layer
+from .board import Board, Pad, Track, pad_on_layer
 
 CLEARANCE_DEFAULT = 0.2      # mm — a common fab minimum; overridable
 DT_DEFAULT = 10.0            # deg C rise for the IPC current table
@@ -50,6 +50,35 @@ def _seg_seg_dist(a1, a2, b1, b2) -> float:
 def _pad_radius(p: Pad) -> float:
     """Conservative pad extent (half the max dimension)."""
     return max(p.size) / 2.0
+
+
+def _seg_pad_dist(a1, a2, pad: Pad) -> float:
+    """Distance from a track segment to a pad's RECTANGLE (respecting the
+    pad's rotation). A circle of the long side over-states an elongated
+    pad and would flag a trace escaping cleanly past its narrow edge —
+    which is exactly how fine-pitch pins are routed."""
+    cx, cy = pad.at
+    hw, hh = pad.size[0] / 2.0, pad.size[1] / 2.0
+    ang = math.radians(pad.rot)
+    ca, sa = math.cos(-ang), math.sin(-ang)
+
+    def local(p):
+        dx, dy = p[0] - cx, p[1] - cy
+        return (dx * ca - dy * sa, dx * sa + dy * ca)
+
+    l1, l2 = local(a1), local(a2)
+
+    def inside(p):
+        return -hw <= p[0] <= hw and -hh <= p[1] <= hh
+
+    if inside(l1) or inside(l2):
+        return 0.0
+    corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
+    best = float("inf")
+    for i in range(4):
+        best = min(best, _seg_seg_dist(l1, l2, corners[i],
+                                       corners[(i + 1) % 4]))
+    return best
 
 
 # ---------------------------------------------------------------------------
@@ -336,8 +365,7 @@ def clearance(board: Board, min_clearance: float = CLEARANCE_DEFAULT
             p = pads[(j - nt) if a_track else (i - nt)]
             if p.net == t.net or not pad_on_layer(p, t.layer):
                 continue
-            d = _seg_seg_dist(p.at, p.at, t.start, t.end) \
-                - t.width / 2 - _pad_radius(p)
+            d = _seg_pad_dist(t.start, t.end, p) - t.width / 2
             if d < min_clearance:
                 findings.append({
                     "kind": "track-pad",
