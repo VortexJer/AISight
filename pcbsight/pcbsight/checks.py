@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from .board import Board, Pad, Track, Zone, pad_on_layer
+from .board import Board, Pad, Track, pad_on_layer
 
 CLEARANCE_DEFAULT = 0.2      # mm — a common fab minimum; overridable
 DT_DEFAULT = 10.0            # deg C rise for the IPC current table
