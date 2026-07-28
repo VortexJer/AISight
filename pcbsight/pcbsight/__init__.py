@@ -14,7 +14,7 @@ emits a board that the review side then validates.
     from pcbsight import Design, ARouter          # experimental
 """
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from .board import Arc, Board, Pad, Track, Via, Zone, parse_board
 from .sexpr import dumps as sexpr_dumps
