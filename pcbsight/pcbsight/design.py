@@ -18,7 +18,7 @@ copper an AI gets wrong. pcbsight is then the acceptance test.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from . import library as L
 from .router import Router

@@ -15,7 +15,7 @@ enough to prove the pipeline and to place/route the board.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
