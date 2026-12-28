@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- solidsight: require `manifold3d` below 4. Version 4 removed `FillRule`, so a
+  fresh install could not be imported.
+
 ## 2026-07-24 — solidsight 0.11.11: research the real variant, catch the missing cut
 
 A day of dogfooding the B58 block: why a detailed part comes out a vague

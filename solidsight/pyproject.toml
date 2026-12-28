@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 authors = [{ name = "solidsight contributors" }]
 keywords = ["3d", "cad", "csg", "ai-agent", "parametric", "3d-printing"]
 dependencies = [
-    "manifold3d>=3.0",
+    "manifold3d>=3.0,<4",
     "trimesh>=4.0",
     "numpy>=1.24",
     "scipy>=1.10",

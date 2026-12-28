@@ -14,6 +14,13 @@
 
 An agent cannot look at a screen. But a foot that slides, a wall that is too thin or a track that touches its neighbour are all facts in the data. AISight finds them with arithmetic and answers with a report: what is wrong, **where**, and what to try.
 
+<p align="center"><img src="docs/before-after.webp" width="620" alt="A rover circuit board: first with its faults circled in red, then routed and clean"></p>
+<p align="center"><sub>The same board, before and after the loop: from 38 findings to none.</sub></p>
+
+Each finding says what, where and what to do about it. This is one of those 38:
+
+> **net 'M2_A' is 2 separate islands**: it is not routed. Unconnected pads: U1.5, J3.2. *Route the missing connection.*
+
 ```
 design  →  inspect  →  report + renders  →  fix  →  diff that proves the fix
 ```
@@ -66,12 +73,27 @@ The same commission, twice: once by an agent with no tools, once through the loo
 | Textured crate | 148 flipped faces | 0 flipped |
 | Rover board | 12 open nets, 26 clearance faults | 0 findings |
 
-<p align="center">
-  <img src="pcbsight/examples/02-rover/out_blind/board.png" width="49%" alt="The rover board with its faults circled in red">
-  <img src="pcbsight/examples/02-rover/out_clean/board.png" width="49%" alt="The same board, routed and with no findings">
-</p>
-
 The study also covers materials, where the only fault found was in the tool itself. [All five, with pictures](docs/blind-vs-measured.md).
+
+## Questions
+
+<details><summary><b>Can the agent not just look at a screenshot?</b></summary><br>
+
+It can, and a 0.1 mm gap or a foot that slides 2 cm will still not show in the picture. They do show in the numbers. The renders are there too, for you.
+
+</details>
+
+<details><summary><b>Do I need Claude Code?</b></summary><br>
+
+No. They are ordinary command-line tools that write a JSON report. Any agent that can run a command can use them, and so can you.
+
+</details>
+
+<details><summary><b>Can it edit, or only complain?</b></summary><br>
+
+Both. The agent changes the file, inspects it again and gets a diff between the two reports, so a fix that breaks something else shows up.
+
+</details>
 
 ## What you can count on
 
