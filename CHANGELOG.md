@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-12-28 — solidsight 0.11.13: installs again
 
 - solidsight: require `manifold3d` below 4. Version 4 removed `FillRule`, so a
   fresh install could not be imported.
