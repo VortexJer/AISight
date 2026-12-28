@@ -1,224 +1,91 @@
-# AISight
+<p align="center"><img src="docs/logo.svg" width="112" alt=""></p>
+<h1 align="center">AISight</h1>
+<p align="center">Five tools that let an AI agent <b>measure</b> what a person would <b>look at</b>:<br>3D parts, animation, textures, materials and circuit boards.</p>
+<p align="center">
+  <a href="#install"><b>Install</b></a> ·
+  <a href="#the-five-tools">The five tools</a> ·
+  <a href="#one-robot-five-tools">Showcase</a> ·
+  <a href="#does-it-help">Blind vs measured</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
+<p align="center"><a href="https://github.com/VortexJer/AISight/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/VortexJer/AISight/actions/workflows/ci.yml/badge.svg"></a> <a href="https://pypi.org/project/aisight/"><img alt="PyPI" src="https://img.shields.io/pypi/v/aisight?color=2f8cff"></a></p>
 
-![ci](https://github.com/VortexJer/AISight/actions/workflows/ci.yml/badge.svg)
+<p align="center"><img src="docs/cover.webp" alt="The AISight eye surrounded by a caliper, a circuit board, a checkered cube and a copper sphere"></p>
 
-**Sight for AI agents.** An agent cannot look at a screen — and almost
-everything creative software asks a human to *look at* is actually a
-measurable property of the data. AISight is a family of five
-independent tools, one per domain, that replace looking with measuring:
-deterministic builds, exact reports with `where` and `try:` on every
-finding, and renders only as evidence for what the numbers found.
+An agent cannot look at a screen. But a foot that slides, a wall that is too thin or a track that touches its neighbour are all facts in the data. AISight finds them with arithmetic and answers with a report: what is wrong, **where**, and what to try.
 
-| tool | domain | replaces | docs |
-|---|---|---|---|
-| **solidsight** | 3D design / CAD / 3D printing | eyes on a viewport | [README](solidsight/README.md) |
-| **animationsight** | animation clips, mocap (.bvh) | watching the take | [README](animationsight/README.md) |
-| **texturesight** | UVs + texture maps | squinting at a checker | [README](texturesight/README.md) |
-| **shadersight** | materials/BRDFs + node graphs | rendering a sphere | [README](shadersight/README.md) |
-| **pcbsight** | PCB layouts (.kicad_pcb) | eyeballing copper | [README](pcbsight/README.md) |
+```
+design  →  inspect  →  report + renders  →  fix  →  diff that proves the fix
+```
+
+## The five tools
+
+| | For | Instead of |
+|---|---|---|
+| [**solidsight**](solidsight/README.md) | 3D design, CAD, 3D printing | turning a model around on screen |
+| [**animationsight**](animationsight/README.md) | animation clips and mocap (`.bvh`) | watching the take |
+| [**texturesight**](texturesight/README.md) | UVs and texture maps | squinting at a checkerboard |
+| [**shadersight**](shadersight/README.md) | materials and shader graphs | rendering a sphere |
+| [**pcbsight**](pcbsight/README.md) | circuit boards (`.kicad_pcb`) | eyeballing copper |
 
 ## Install
 
-Each tool is its own pip package: install **one**, **some**, or **all**.
-They share a philosophy, not a dependency — none requires another.
-
-**One tool**, from PyPI:
-
 ```bash
-pip install solidsight
-pip install animationsight
-pip install texturesight
-pip install shadersight
-pip install pcbsight
+pip install aisight        # all five
+pip install solidsight     # or just the one you need
 ```
 
-**All five** in one line — `aisight` depends on every tool, so it pulls
-the family in, and is also the command that takes it back off:
+Python 3.10 or later. If you use Claude Code, each tool installs its own skill the first time it runs, so asking for *"a bracket for this motor"* or *"check my board"* is enough. Without Claude Code they are ordinary command-line tools.
 
-```bash
-pip install aisight
-```
+`aisight status` lists what is installed and `aisight uninstall` removes all of it. [Plugins, single tools and working from a clone](docs/install.md).
 
-**The unreleased `main`**, or a checkout you are editing:
+## One robot, five tools
 
-```bash
-pip install "git+https://github.com/VortexJer/AISight#subdirectory=solidsight"
-# or
-git clone https://github.com/VortexJer/AISight && pip install ./AISight/solidsight
-```
-
-Requirements: Python >= 3.10, pip, git. solidsight carries the heavy
-dependencies (manifold3d, trimesh, scipy, matplotlib — all wheels); the
-other four need only numpy and pillow.
-
-### As a Claude Code plugin
-
-The same five tools are also a plugin marketplace. In Claude Code:
-
-```
-/plugin marketplace add VortexJer/AISight
-/plugin install solidsight@aisight
-```
-
-The plugin carries the skill; the skill still needs the CLI it drives,
-so `pip install solidsight` as well. Installing the pip package alone is
-enough — it self-installs its skill (see below); the plugin route exists
-for people who manage their agent's capabilities through `/plugin`.
-
-## Uninstalling
-
-```bash
-aisight status          # what is installed on this machine
-aisight uninstall       # every skill, every package, the marketplace
-```
-
-It removes the five skills from `~/.claude/skills/`, pip-uninstalls the
-packages, drops the `aisight` marketplace from
-`~/.claude/plugins/marketplaces/` and its registry entry — and then
-itself, last. `--only <tool>` limits it to one tool, `--dry-run` prints
-the list without touching anything, `--keep-packages` keeps pip.
-
-A git checkout is yours, not ours, so it is never guessed:
-`--repo PATH` deletes one, and only after checking the directory really
-is an AISight working copy. Each tool also keeps its own
-`<tool> uninstall` (that tool's skill + package). Details:
-[aisight/README.md](aisight/README.md).
-
-## What installing gives an AI agent
-
-Every tool ships its **Claude Code skill inside the pip package**. The
-first time its CLI runs on a machine that has Claude Code (`~/.claude`
-exists), the skill installs itself into `~/.claude/skills/<tool>/` and
-keeps itself updated on version changes — from then on, any new agent
-session routes matching requests to the tool ("design a bracket" ->
-solidsight, "review this .bvh" -> animationsight, "check my board" ->
-pcbsight). No Claude Code? The CLIs work standalone for humans and
-scripts; nothing else is touched.
-
-`<tool> uninstall` removes that tool's skill and package; `aisight
-uninstall` removes all of it at once (above). No telemetry, no services,
-no accounts.
-
-## The showcase: one robot through all five tools
-
-[`showcase/`](showcase/) takes **Vigía**, a desk robot, from nothing to
-a printable enclosure, a routed controller board, a simulation-ready
-URDF, a textured game asset, validated materials and a reviewed servo
-gesture — entirely by an AI agent, entirely through measurements. The
-enclosure does not copy the board's dimensions: it **imports pcbsight
-and reads them from the .kicad_pcb**, so the standoffs sit at the
-board's own mounting pads.
-
-Every stage caught real defects the agent could not see — 31 board
-findings (both USB nets open with swapped ends), five enclosure
-iterations (servos placed where the servo *headers* are, a neck ring
-floating over the open shell), a flipped UV island, a boosted copper
-emitting 53% more light than it receives, a stepped servo profile demanding 3600 deg/s of a 600 deg/s servo —
-and every fix ends in a diff that proves it.
+**Vigía** is a desk robot that an AI agent took from nothing to a printable enclosure, a routed board, a textured model and a servo gesture, checking every step by measuring.
 
 <p align="center">
-  <img src="showcase/robot/out/renders/01_iso.png" width="41%">
-  <img src="showcase/robot/out/renders/exploded.png" width="41%">
+  <img src="showcase/robot/out/renders/01_iso.png" width="41%" alt="The assembled robot">
+  <img src="showcase/robot/out/renders/exploded.png" width="41%" alt="Exploded view of the robot">
 </p>
 <p align="center">
-  <img src="showcase/board/out/board.png" width="30%">
-  <img src="showcase/materials/out_accent/compare.png" width="30%">
-  <img src="showcase/motion/gesture_eased.gif" width="30%">
+  <img src="showcase/board/out/board.png" width="30%" alt="The routed controller board">
+  <img src="showcase/materials/out_accent/compare.png" width="30%" alt="Two versions of a material, side by side">
+  <img src="showcase/motion/gesture_eased.gif" width="30%" alt="The robot's servo gesture">
 </p>
-<p align="center"><em>the assembly with its electronics as X-ray ghosts · the board pcbsight took from 31 findings to 0 · the boosted-vs-physical copper · the robot performing its servo gesture</em></p>
 
-Full narrative and the defect scoreboard: [showcase/README.md](showcase/README.md).
+On the way the tools caught 31 faults on the board, servos placed where their connectors were, and a copper that gave off 53 % more light than it received. [The whole story](showcase/README.md).
 
-## Blind vs measured: the controlled studies
+## Does it help?
 
-Five hero examples run the same experiment: a cold-context agent with
-**no tools at all** (numpy/PIL/trimesh, no viewer, one shot) attempts a
-hard commission; the same commission then goes through the tool's loop.
-The blind sides are genuinely competent — the defects they ship are the
-ones nobody can see without measuring:
+The same commission, twice: once by an agent with no tools, once through the loop.
 
-| study | blind | after |
+| | Without measuring | Measuring |
 |---|---|---|
-| [engine block](docs/comparison) (solidsight) | 8 sealed water-jacket pockets (two of 37 cm³), cap bolts 1.9 mm from the crank tunnel, oil gallery 3 mm from coolant | the loop caught the author's own 4 equivalent mistakes, each fixed to a measured wall |
-| [parkour vault](animationsight/examples/03-parkour) (animationsight) | a 0.47x g stride, root on rails in the turn, a knee pop at landing | **OK — 0 findings**, every flight at 1 g |
-| [hero crate](texturesight/examples/03-crate-hero) (texturesight) | 148 flipped UVs (FAIL), 7.35:1 stretch, 54x density spread | 0 flips, 1.005 anisotropy, 3.35x |
-| [material set](shadersight/examples/04-materials) (shadersight) | 8/8 conserve — the one FAIL was the tool's own estimator noise | tool fixed + graph 436 → 204 ALU/px |
-| [rover board](pcbsight/examples/02-rover) (pcbsight) | 12 open nets, 26 clearance faults | routed: **OK — 0 findings** |
-
-**Left: blind. Right: through the loop.** Same commission, same author
-competence — the only variable is being able to measure.
+| Engine block | 8 sealed water pockets no coolant can reach | every wall measured |
+| Parkour vault | runs at 0.47 g, knee pop on landing | 0 findings |
+| Textured crate | 148 flipped faces | 0 flipped |
+| Rover board | 12 open nets, 26 clearance faults | 0 findings |
 
 <p align="center">
-  <img src="docs/comparison/blind/out/renders/02_iso_back.png" width="49%">
-  <img src="solidsight/skills/solidsight/examples/07-engine-block/out/renders/02_iso_back.png" width="49%">
+  <img src="pcbsight/examples/02-rover/out_blind/board.png" width="49%" alt="The rover board with its faults circled in red">
+  <img src="pcbsight/examples/02-rover/out_clean/board.png" width="49%" alt="The same board, routed and with no findings">
 </p>
-<p align="center"><em>the inline-4 engine — blind: watertight, single shell, shipped convinced of success; the audit then found <b>eight sealed water-jacket pockets</b> no coolant can ever reach, cap-bolt drillings 1.9 mm from the crank tunnel, and the 2 mm sliver the author itself predicted it might leave · through the loop: the author made the same kinds of mistakes — the loop caught all four</em></p>
 
-<p align="center">
-  <img src="animationsight/examples/03-parkour/audit_blind/playback.gif" width="49%">
-  <img src="animationsight/examples/03-parkour/audit_after/playback.gif" width="49%">
-</p>
-<p align="center"><em>the parkour vault — blind: a 0.47x g stride, a turn step on invisible rails, a knee pop at the landing · after: every flight at 1 g, <b>0 findings</b></em></p>
+The study also covers materials, where the only fault found was in the tool itself. [All five, with pictures](docs/blind-vs-measured.md).
 
-<p align="center">
-  <img src="texturesight/examples/03-crate-hero/audit_after/correspondence.png" width="80%">
-</p>
-<p align="center"><em>how to read a UV picture: the flat shapes ARE the crate's surface peeled onto the texture (same colour = same piece — a box unfolded into its cardboard template)</em></p>
+## What you can count on
 
-<p align="center">
-  <img src="texturesight/examples/03-crate-hero/audit_blind/uv_layout.png" width="49%">
-  <img src="texturesight/examples/03-crate-hero/audit_after/uv_layout.png" width="49%">
-</p>
-<p align="center"><em>the hero crate's UVs — blind: 148 flipped faces (red), 7.35:1 stretch, 336 stacked islands · after: same geometry and maps, mapper rewritten — 0 flips, welded shells, 92% packing</em></p>
+- **Same input, same report**, byte for byte.
+- **Checked against known answers.** The examples carry defects of an exact size, and a clean reference that must stay clean.
+- **Limits in writing.** Each tool's README says what it does not check.
+- **Nothing leaves your machine.** No account, no service, no telemetry.
 
-<p align="center">
-  <img src="shadersight/examples/03-boosted/out_boosted/albedo_curve.png" width="49%">
-  <img src="shadersight/examples/03-boosted/out_physical/albedo_curve.png" width="49%">
-</p>
-<p align="center"><em>what shadersight is for: the "boosted highlights" copper emits <b>1.7x the light it receives</b> (curve far above the red ceiling) yet its preview sphere looks almost identical to the physical one — the eye can't audit energy. The blind-vs-measured study's twist: the blind author knew its F0s and <b>refused the boost bait</b>; the one FAIL was the tool's own estimator noise on an exact-F0 gold, fixed at 16x sampling.</em></p>
+## Documentation
 
-<p align="center">
-  <img src="pcbsight/examples/02-rover/out_blind/board.png" width="49%">
-  <img src="pcbsight/examples/02-rover/out_clean/board.png" width="49%">
-</p>
-<p align="center"><em>the rover board — blind: 12 open nets, 26 clearance faults circled in red · after: routed, <b>0 findings</b></em></p>
-
-Each README credits what the blind side got right, ties every fix to a
-measured finding, and lists the bugs the studies forced back into the
-tools themselves.
-
-## The standard every tool holds itself to
-
-- **Known ground truth**: every example is synthetic on purpose, with
-  defects injected at exact magnitudes, so the tests assert the *right*
-  answer — and that the clean reference stays clean, because false
-  positives are how a tool loses the right to be believed.
-- **Deterministic**: same input, byte-identical report; fixed seeds
-  where sampling is involved, resolution stated in the report.
-- **The full loop**: inspect -> fix -> **diff to prove the fix did what
-  you meant and nothing else**.
-- **Honest scope**: each README lists what is NOT read or checked.
-
-The family overview — and the bugs each tool caught in its own
-reference, which is the recurring proof of the whole idea:
-[docs/roadmap-sights.md](docs/roadmap-sights.md).
-
-## Repository layout
-
-```
-solidsight/      3D design: engine + CLI, skills/ (+ domains/), examples, benchmarks
-animationsight/  motion clips as measurement
-texturesight/    UVs + texture maps
-shadersight/     materials + node graphs
-pcbsight/        board layouts
-aisight/         the family command: status + one clean uninstall
-showcase/        Vigia: one robot through all five tools (the flagship demo)
-docs/            the blind-vs-loop comparison study, plugins, family roadmap
-```
-
-Each tool folder is self-contained: `pyproject.toml`, the package, its
-`skills/<tool>/`, `examples/` with committed real outputs, and
-`tests/`.
+- [Installing and removing](docs/install.md)
+- [Blind vs measured: the five studies](docs/blind-vs-measured.md)
+- [How the family came about, and the bugs each tool found in itself](docs/roadmap-sights.md)
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## License
 
